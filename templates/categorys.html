@@ -2,7 +2,9 @@
 {% load static %}
 {% load bep_tags %}
 {% block title %}Каталог приводной техники — {{ product_total }} моделей | {{ site_brand }}{% endblock %}
+{% block og_title %}Каталог приводной техники — {{ product_total }} моделей | {{ site_brand }}{% endblock %}
 {% block description %}Каталог: {{ product_total }} моделей редукторов, мотор-редукторов, вариаторов и электродвигателей в {{ catprocessor_base|length }} категориях.{% endblock %}
+{% block og_description %}Каталог: {{ product_total }} моделей редукторов, мотор-редукторов, вариаторов и электродвигателей в {{ catprocessor_base|length }} категориях.{% endblock %}
 {% block body_class %}bep-catalog-page{% endblock %}
 
 {% block content %}
@@ -19,7 +21,7 @@
           <a class="bep-hero1-link" href="#bep-grid" aria-label="К товарам"><i class="tji-arrow-down-long"></i></a>
           <span class="bep-hero1-div"></span>
           <p class="bep-hero1-desc">Подбираем по крутящему моменту, оборотам и монтажному исполнению.
-            Склад в Минске, {{ manufacturers_base|length }}&nbsp;производителей, доставка по Беларуси и в&nbsp;Россию.</p>
+            {{ manufacturers_base|length }}&nbsp;производителей, поставка по России.</p>
         </div>
       </div>
       <div class="bep-hero1-media">
@@ -159,5 +161,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'assets/js/catalog.js' %}"></script>
+<script src="{% static 'assets/js/catalog.js' %}?v=7"></script>
 {% endblock %}

@@ -3,26 +3,34 @@ from django.urls import reverse
 
 from privod.models import Category, Manufacturer, Product, Producttag, Punkt
 
-PHONE = '+375 (29) 6-910-510'
-PHONE_HREF = 'tel:+375296910510'
-PHONE_ALT = ['+375 (29) 6-815-205', '+375 (17) 374-74-54']
-EMAIL = 'europrivod@mail.ru'
-ADDRESS = '220137, г. Минск, Партизанский проспект 178, офис 311'
-UNP = 'УНП 191148828'
-BRAND = 'БелЕвропривод'
+PHONE = '+7 (906) 517-27-77'
+PHONE_HREF = 'tel:+79065172777'
+PHONE_DIGITS = '79065172777'
+PHONE_ALT = ['+7 (903) 840-06-69']
+EMAIL = 'ep-tl@yandex.ru'
+ADDRESS = 'Офисы в Туле и Смоленске'
+UNP = ''
+BRAND = 'ЕвроМеханика'
 
 
-def _column(category):
-    name = category.cat_name.lower()
-    if 'гидромотор' in name or 'коническо' in name:
-        return 1
-    if any(hint in name for hint in (
-        'червяч', 'коническ', 'планетар', 'соосн', 'параллель', 'плоск', 'индустриал',
-    )):
-        return 0
-    if any(hint in name for hint in ('вариатор', 'электродвиг', 'цеп')):
-        return 1
-    return 2
+# Порядок в шторке «Каталог»: сверху вниз в первой колонке, дальше — остальные по числу моделей.
+_MENU_FRONT = (
+    'сhervyachnie_reduktori',
+    'tsilindr_soosn_reduktori',
+    'konichesko-tsilindricheskie_reductori',
+    'tsilindr_ploski_reductori',
+    'planetarnie_reductori',
+    'industrial_reductori',
+    'electrodvig',
+    'konicheskie_reduktori',
+)
+
+
+def _menu_order(categories):
+    by_slug = {category.cat_slug: category for category in categories}
+    front = [by_slug[slug] for slug in _MENU_FRONT if slug in by_slug]
+    placed = {category.cat_slug for category in front}
+    return front + [category for category in categories if category.cat_slug not in placed]
 
 
 def _is_hot(category):
@@ -39,11 +47,8 @@ def category_processor(request):
     for category in categories:
         category.is_hot = _is_hot(category)
 
-    columns = {'Редукторы': [], 'Приводы и узлы': [], 'Ещё': []}
-    order = ('Редукторы', 'Приводы и узлы', 'Ещё')
-    for category in categories:
-        columns[order[_column(category)]].append(category)
-    menu_columns = [{'title': title, 'items': columns[title]} for title in order]
+    ordered = _menu_order(categories)
+    menu_categories = ordered
 
     manufacturers = list(
         Manufacturer.objects.annotate(n=Count('product', distinct=True)).order_by('-n', 'manufacturer_name')
@@ -51,15 +56,12 @@ def category_processor(request):
     tags = list(
         Producttag.objects.annotate(n=Count('product', distinct=True)).order_by('-n', 'tag_name')
     )
-    punkts = list(Punkt.objects.select_related('region'))
-    tag_titles = ('Отрасли', 'Ещё отрасли', 'Подборки')
-    tag_size = max(1, (len(tags) + len(tag_titles) - 1) // len(tag_titles)) if tags else 1
-    tag_columns = []
-    for index, title in enumerate(tag_titles):
-        chunk = tags[index * tag_size:(index + 1) * tag_size]
-        if chunk:
-            tag_columns.append({'title': title, 'items': chunk})
-
+    punkts = [
+        punkt for punkt in Punkt.objects.select_related('region')
+        if 'минск' not in punkt.punkt_name.lower()
+        and 'минск' not in (punkt.punkt_short_desc or '').lower()
+        and (punkt.region.region_name or '').lower() != 'беларусь'
+    ]
     search_index = []
     for product in Product.objects.prefetch_related('category').order_by('product_name'):
         category = next(iter(product.category.all()), None)
@@ -78,16 +80,20 @@ def category_processor(request):
 
     return {
         'catprocessor_base': categories,
-        'menu_columns': menu_columns,
+        'menu_categories': menu_categories,
         'manufacturers_base': manufacturers,
         'producttags_base': tags,
-        'tag_columns': tag_columns,
         'punkts_base': punkts,
         'product_total': Product.objects.count(),
         'own_count': Product.objects.filter(manufacturer=None).count(),
         'search_index': search_index,
         'site_phone': PHONE,
         'site_phone_href': PHONE_HREF,
+        'site_messengers': [
+            {'name': 'Telegram', 'icon': 'telegram', 'href': f'https://t.me/+{PHONE_DIGITS}'},
+            {'name': 'Max', 'icon': 'max', 'href': f'https://max.ru/+{PHONE_DIGITS}'},
+            {'name': 'WhatsApp', 'icon': 'whatsapp', 'href': f'https://wa.me/{PHONE_DIGITS}'},
+        ],
         'site_phone_alt': PHONE_ALT,
         'site_email': EMAIL,
         'site_address': ADDRESS,

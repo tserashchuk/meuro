@@ -3,7 +3,9 @@
 {% load editorjs %}
 {% load bep_tags %}
 {% block title %}Контакты — {{ site_brand }}{% endblock %}
-{% block description %}Офисы и склад {{ site_brand }}: Минск, Тула, Смоленск. {{ site_phone }}, {{ site_email }}.{% endblock %}
+{% block og_title %}Контакты — {{ site_brand }}{% endblock %}
+{% block description %}Офисы {{ site_brand }}: Тула и Смоленск. {{ site_phone }}, {{ site_email }}.{% endblock %}
+{% block og_description %}Офисы {{ site_brand }}: Тула и Смоленск. {{ site_phone }}, {{ site_email }}.{% endblock %}
 {% block body_class %}bep-catalog-page{% endblock %}
 
 {% block content %}
@@ -15,7 +17,7 @@
       <span>Контакты</span>
     </nav>
     <h1 class="bep-pagehead-title">Свяжитесь с нами</h1>
-    <p class="bep-pagehead-lead">{{ site_address }}. {{ site_unp }}. Пн–Пт, 9:00–18:00.</p>
+    <p class="bep-pagehead-lead">Работаем по России. {{ site_address }}. Пн–Пт, 9:00–18:00.</p>
   </div>
 </section>
 
@@ -30,7 +32,7 @@
             {% csrf_token %}
             <div class="bep-form-row">
               <input type="text" name="name" placeholder="Ваше имя" autocomplete="name">
-              <input type="tel" name="phone" placeholder="+375 (__) ___-__-__" autocomplete="tel" inputmode="tel">
+              <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel">
               <textarea name="message" placeholder="Опишите задачу"></textarea>
             </div>
             <div class="bep-form-error"></div>
@@ -52,7 +54,7 @@
               <h3>{{ punkt.punkt_name }}</h3>
               <p>{{ punkt.punkt_short_desc }}</p>
               {% if punkt.body_editorjs|has_blocks %}{{ punkt.body_editorjs|editorjs }}{% endif %}
-              <p><a href="https://yandex.by/maps/?rtext=~{{ punkt.punkt_geo }}" target="_blank" rel="noopener">Проложить маршрут</a></p>
+              <p><a href="https://yandex.ru/maps/?rtext=~{{ punkt.punkt_geo }}" target="_blank" rel="noopener">Проложить маршрут</a></p>
               {% if punkt.punkt_map_key %}
               <script type="text/javascript" charset="utf-8" async src="https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor{{ punkt.punkt_map_key }}&amp;width=100%25&amp;height=220&amp;lang=ru_RU&amp;scroll=true"></script>
               {% endif %}

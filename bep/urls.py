@@ -14,12 +14,14 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
 from django.urls import path, include
 
 from django.conf import settings
 from django.conf.urls.static import static
 
 from privod import views
+from privod.sitemaps import SITEMAPS, robots
 
 urlpatterns = [
                   path('', views.Home.as_view(), name='home'),
@@ -29,6 +31,9 @@ urlpatterns = [
                   path('product-tag/<str:tag_slug>', views.ProductTags.as_view(), name='producttag'),
                   path('manufacturer/<str:manufacturer_slug>', views.Manufacturers.as_view(), name='manufacturer'),
                   path('contact/', views.Contacts.as_view(), name='contact'),
+                  path('repair/', views.Repair.as_view(), name='repair'),
+                  path('robots.txt', robots, name='robots'),
+                  path('sitemap.xml', sitemap, {'sitemaps': SITEMAPS}, name='sitemap'),
                   path('admin/', admin.site.urls),
                   path('editorjs/', include('django_editorjs_fields.urls')),
                   path('search', views.Search.as_view(), name='search'),

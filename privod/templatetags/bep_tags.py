@@ -1,6 +1,30 @@
+import json
+import re
+
 from django import template
 
 register = template.Library()
+
+
+@register.filter
+def plain(value, limit=160):
+    """Одна строка для title/description: без переносов и не длиннее лимита."""
+    text = re.sub(r'\s+', ' ', str(value or '')).strip()
+    try:
+        limit = int(limit)
+    except (TypeError, ValueError):
+        limit = 160
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(' ', 1)[0].rstrip(' ,.;:—-')
+    return (cut or text[:limit]).rstrip() + '…'
+
+
+@register.filter
+def json_str(value):
+    """Строка в кавычках для JSON-LD. Экранирование доделывает автоэкранирование шаблона."""
+    text = re.sub(r'\s+', ' ', str(value or '')).strip()
+    return json.dumps(text, ensure_ascii=False)
 
 
 @register.filter

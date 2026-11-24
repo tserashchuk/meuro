@@ -1,4 +1,4 @@
-/* Каталог БелЕвропривода: фильтры, сортировка, пагинация */
+/* Каталог ЕвроМеханики: фильтры, сортировка, пагинация */
 (function () {
   'use strict';
 
@@ -114,7 +114,7 @@
 
   function sortList(list) {
     var s = state.sort;
-    return list.sort(function (a, b) {
+    list.sort(function (a, b) {
       if (s === 'name-desc') return b.dataset.name.localeCompare(a.dataset.name, 'ru');
       if (s === 'cat') {
         var ca = a.querySelector('.bep-card-cat').textContent, cb = b.querySelector('.bep-card-cat').textContent;
@@ -126,6 +126,22 @@
       }
       return a.dataset.name.localeCompare(b.dataset.name, 'ru');
     });
+    if (s === 'name') {
+      var pins = [
+        'редуктор nmrv червячный',
+        'редуктор sw червячный',
+        'редуктор 5545 (rt500)',
+        'цилиндрический редуктор с параллельными валами серии f'
+      ];
+      for (var p = pins.length - 1; p >= 0; p--) {
+        var pin = -1;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].dataset.name === pins[p]) { pin = i; break; }
+        }
+        if (pin > 0) list.unshift(list.splice(pin, 1)[0]);
+      }
+    }
+    return list;
   }
 
   function renderActive() {
@@ -160,8 +176,12 @@
     var start = (state.page - 1) * state.per;
     var end = start + state.per;
 
+    var pageItems = list.slice(start, end);
     cards.forEach(function (c) { c.hidden = true; });
-    list.slice(start, end).forEach(function (c) { c.hidden = false; });
+    pageItems.forEach(function (c) {
+      c.hidden = false;
+      grid.appendChild(c);
+    });
 
     if (countEl) {
       countEl.textContent = total

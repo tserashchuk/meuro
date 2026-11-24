@@ -1,4 +1,4 @@
-/* БелЕвропривод — interactions for the home page mockup */
+/* ЕвроМеханика — interactions for the home page mockup */
 (function () {
   'use strict';
 
@@ -36,6 +36,24 @@
     progressBtn.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+  }
+
+  /* ---------- repair request: land in the middle of the screen ---------- */
+  function centerRepairForm(behavior) {
+    var card = document.querySelector('#repair-form .bep-repair-form');
+    if (!card) return;
+    card.scrollIntoView({ behavior: behavior || 'smooth', block: 'center', inline: 'nearest' });
+  }
+  $$('a[href="#repair-form"]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      if (!document.getElementById('repair-form')) return;
+      event.preventDefault();
+      centerRepairForm('smooth');
+      if (history.replaceState) history.replaceState(null, '', '#repair-form');
+    });
+  });
+  if (location.hash === '#repair-form') {
+    window.addEventListener('load', function () { centerRepairForm('auto'); });
   }
 
   /* ---------- mobile menu ---------- */
@@ -140,23 +158,53 @@
   /* ---------- forms ---------- */
   function validatePhone(v) {
     var digits = (v || '').replace(/\D/g, '');
-    return digits.length >= 11 && digits.length <= 13;
+    return digits.length === 11 && digits.charAt(0) === '7';
+  }
+  var FILE_EXT = /\.(jpe?g|png|webp|gif|heic|heif|pdf|docx?)$/i;
+  var FILE_MAX = 8 * 1024 * 1024;
+  var FILE_TOTAL = 20 * 1024 * 1024;
+  function fileProblems(input) {
+    var problems = [];
+    if (!input || !input.files || !input.files.length) return problems;
+    var files = input.files;
+    var total = 0;
+    if (files.length > 4) problems.push('Не больше 4 файлов');
+    for (var i = 0; i < files.length; i++) {
+      total += files[i].size;
+      if (!FILE_EXT.test(files[i].name)) problems.push('Можно фото, PDF или документ Word');
+      if (files[i].size > FILE_MAX) problems.push('Каждый файл — до 8 МБ');
+    }
+    if (total > FILE_TOTAL) problems.push('Все файлы вместе — до 20 МБ');
+    return problems.filter(function (item, index) { return problems.indexOf(item) === index; });
+  }
+  function showFiles(input) {
+    var list = input.form && input.form.querySelector('.bep-repair-filelist');
+    if (!list) return;
+    list.textContent = '';
+    Array.prototype.forEach.call(input.files, function (file) {
+      var item = document.createElement('li');
+      item.textContent = file.name;
+      list.appendChild(item);
+    });
   }
   $$('form[data-bep-form]').forEach(function (form) {
     var phone = form.querySelector('input[name="phone"]');
     var name = form.querySelector('input[name="name"]');
+    var files = form.querySelector('input[type="file"][name="files"]');
     var err = form.querySelector('.bep-form-error');
     var ok = form.querySelector('.bep-form-ok');
+    if (files) files.addEventListener('change', function () { showFiles(files); if (err) err.textContent = ''; });
     if (phone) {
       phone.addEventListener('input', function () {
-        var d = phone.value.replace(/\D/g, '').slice(0, 13);
-        if (d.indexOf('375') === 0) d = d.slice(3);
-        var out = '+375';
-        if (d.length) out += ' (' + d.slice(0, 2) + ')';
-        if (d.length > 2) out += ' ' + d.slice(2, 5);
-        if (d.length > 5) out += '-' + d.slice(5, 7);
-        if (d.length > 7) out += '-' + d.slice(7, 9);
-        if (d.length > 9) out += d.slice(9, 11);
+        var d = phone.value.replace(/\D/g, '');
+        if (d.charAt(0) === '7' || d.charAt(0) === '8') d = d.slice(1);
+        d = d.slice(0, 10);
+        var out = '+7';
+        if (d.length) out += ' (' + d.slice(0, 3);
+        if (d.length >= 3) out += ')';
+        if (d.length > 3) out += ' ' + d.slice(3, 6);
+        if (d.length > 6) out += '-' + d.slice(6, 8);
+        if (d.length > 8) out += '-' + d.slice(8, 10);
         phone.value = out;
         phone.classList.remove('is-error');
         if (err) err.textContent = '';
@@ -167,6 +215,7 @@
       var problems = [];
       if (name && name.value.trim().length < 2) { name.classList.add('is-error'); problems.push('Укажите имя'); }
       if (phone && !validatePhone(phone.value)) { phone.classList.add('is-error'); problems.push('Укажите телефон'); }
+      fileProblems(files).forEach(function (item) { problems.push(item); });
       if (problems.length) {
         if (err) err.textContent = problems.join(' · ');
         return;
@@ -205,22 +254,21 @@
   ready(function () {
     if (!window.Swiper) return;
     if ($('.hero-slider')) {
-      var thumbsEl = $('.hero-thumb');
-      var thumbs = thumbsEl ? new Swiper(thumbsEl, {
-        slidesPerView: 'auto',
-        spaceBetween: 10,
-        watchSlidesProgress: true
-      }) : null;
-      var heroOpts = {
+      new Swiper('.hero-slider', {
         effect: 'fade',
         fadeEffect: { crossFade: true },
         speed: 800,
         loop: true,
-        autoplay: { delay: 6500, disableOnInteraction: false },
-        navigation: { prevEl: '.hero-navigation .slider-prev', nextEl: '.hero-navigation .slider-next' }
-      };
-      if (thumbs) heroOpts.thumbs = { swiper: thumbs };
-      new Swiper('.hero-slider', heroOpts);
+        autoplay: { delay: 15000, disableOnInteraction: false },
+        navigation: {
+          prevEl: '.tj-slider-section .slider-prev',
+          nextEl: '.tj-slider-section .slider-next'
+        },
+        pagination: {
+          el: '.tj-slider-section .hero-dots',
+          clickable: true
+        }
+      });
     }
     if ($('.bep-sol-slider')) {
       new Swiper('.bep-sol-slider', {
@@ -229,6 +277,7 @@
         spaceBetween: 22,
         loop: true,
         speed: 650,
+        navigation: { prevEl: '.bep-sol-prev', nextEl: '.bep-sol-next' },
         pagination: { el: '.bep-sol-dots', clickable: true },
         breakpoints: {
           768: { slidesPerView: 2.2, spaceBetween: 22 },
@@ -238,14 +287,13 @@
     }
     if ($('.project-slider')) {
       new Swiper('.project-slider', {
-      slidesPerView: 1.15,
+      slidesPerView: 1,
       spaceBetween: 18,
-      freeMode: true,
-      mousewheel: false,
+      watchOverflow: true,
       breakpoints: {
-        576: { slidesPerView: 2.1, spaceBetween: 20 },
-        992: { slidesPerView: 3.2, spaceBetween: 24 },
-        1280: { slidesPerView: 4.2, spaceBetween: 24 }
+        576: { slidesPerView: 2, spaceBetween: 20 },
+        992: { slidesPerView: 3, spaceBetween: 24 },
+        1280: { slidesPerView: 4, spaceBetween: 24 }
       }
     });
     }
@@ -263,17 +311,6 @@
       navigation: { prevEl: '#blog-nav .slider-prev', nextEl: '#blog-nav .slider-next' },
       breakpoints: { 768: { slidesPerView: 1.6 }, 1200: { slidesPerView: 2, spaceBetween: 24 } }
     });
-    }
-    var marquee = $('.footer-marquee .marquee-slider');
-    if (marquee) {
-      new Swiper(marquee, {
-        slidesPerView: 'auto',
-        spaceBetween: 40,
-        loop: true,
-        speed: 6000,
-        allowTouchMove: false,
-        autoplay: { delay: 0, disableOnInteraction: false }
-      });
     }
   });
 

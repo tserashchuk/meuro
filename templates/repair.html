@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Ремонт редукторов — {{ site_brand }}{% endblock %}
+{% block og_title %}Ремонт редукторов — {{ site_brand }}{% endblock %}
+{% block description %}Ремонт редукторов и моторредукторов: червячные, конические, цилиндрические. Диагностика, запчасти и помощь с пуском. {{ site_address }}.{% endblock %}
+{% block og_description %}Ремонт редукторов и моторредукторов: червячные, конические, цилиндрические. Диагностика, запчасти и помощь с пуском. {{ site_address }}.{% endblock %}
+{% block body_class %}bep-catalog-page{% endblock %}
+
+{% block content %}
+<section class="bep-pagehead">
+  <div class="bep-pagehead-bg" style="background-image:url('{% static 'assets/img/hero/repair-floor.jpg' %}')"></div>
+  <div class="container">
+    <nav class="bep-crumbs" aria-label="Хлебные крошки">
+      <a href="{% url 'home' %}">Главная</a><i class="tji-arrow-right-long"></i>
+      <span>Ремонт</span>
+    </nav>
+    <h1 class="bep-pagehead-title">Ремонт редукторов и моторредукторов</h1>
+    <p class="bep-pagehead-lead">Ремонтируем червячные, конические, индустриальные, планетарные и другие типы редукторов. Найдём неисправность, изготовим и подберём запчасти и поможем снова запустить привод.</p>
+  </div>
+</section>
+
+<section class="tj-working-process section-gap section-gap-x bep-offer">
+  <div class="container">
+    <div class="sec-heading-wrap">
+      <span class="sub-title">Что мы предлагаем</span>
+      <div class="bep-offer-top">
+        <div class="sec-heading">
+          <h2 class="sec-title">Диагностика, запчасти и<br><span>пуск привода.</span></h2>
+        </div>
+      </div>
+      <div class="btn-wrap">
+        <a class="tj-primary-btn" href="#repair-form">
+          <span class="btn-text"><span>Запросить ремонт</span></span>
+          <span class="btn-icon"><i class="tji-arrow-right-long"></i></span>
+        </a>
+      </div>
+    </div>
+    <div class="working-process-area" id="repair-send">
+      <div class="process-item">
+        <div class="process-step"><span>01</span></div>
+        <div class="process-content">
+          <h3 class="title">Опишите проблему</h3>
+          <p class="desc">Шум, течь, не крутит, греется или встал после удара.</p>
+        </div>
+      </div>
+      <div class="process-item">
+        <div class="process-step"><span>02</span></div>
+        <div class="process-content">
+          <h3 class="title">Пришлите фото шильдика</h3>
+          <p class="desc">Табличка на корпусе: модель, передаточное число, производитель.</p>
+        </div>
+      </div>
+      <div class="process-item">
+        <div class="process-step"><span>03</span></div>
+        <div class="process-content">
+          <h3 class="title">Укажите ваш адрес</h3>
+          <p class="desc">Откуда везти редуктор. Работаем по России, офисы в Туле и Смоленске.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bg-shape-1"><img src="{% static 'assets/img/pattern-2.svg' %}" alt=""></div>
+</section>
+
+<section class="bep-know section-gap-x bep-repair-scope">
+  <div class="container">
+    <div class="bep-know-grid">
+      <div class="bep-know-photo">
+        <img src="{% static 'assets/img/hero/repair-crate.jpg' %}" alt="Редуктор и ящик с шестернями в цехе">
+      </div>
+      <div class="bep-know-main">
+        <div class="bep-know-copy">
+          <span class="bep-know-kicker"><i class="tji-box"></i> Услуги ремонта</span>
+          <h2>От дефектовки<br><span>до проверки</span></h2>
+          <p>На нашей производственной площадке осуществляем дефектовку, оцениваем возможность и стоимость ремонта, а также выполняем сборку и проверку работоспособности. Осуществляем капитальный ремонт индустриальных, планетарных, червячных и других редукторов с изготовлением шестерён по образцам по вашему заказу.</p>
+          <ul class="bep-repair-points">
+            <li><i class="tji-box" aria-hidden="true"></i><span>Изготовление и подбор новых запчастей по индивидуальному заказу</span></li>
+            <li><i class="tji-check" aria-hidden="true"></i><span>Гарантия на ремонт <b>6 месяцев</b></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-gap" id="repair-form" style="padding-top:0">
+  <div class="container">
+    <div class="bep-repair-form">
+      <div>
+        <span class="bep-eyebrow">Заявка</span>
+        <h2>Запросить ремонт</h2>
+        <p>Распишите свою проблему, при возможности пришлите фото шильдика или бирки на редукторе. Инженер перезвонит вам в рабочее время и поможет решить проблему с ремонтом редуктора.</p>
+        <p class="bep-repair-offices"><a href="{% url 'contact' %}">Все контакты</a></p>
+      </div>
+      <form data-bep-form action="{% url 'sendmail' %}" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="topic" value="Ремонт редуктора">
+        <div class="bep-form-row">
+          <input type="text" name="name" placeholder="Ваше имя" autocomplete="name">
+          <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel">
+          <div class="bep-repair-note">
+            <textarea name="message" placeholder="Модель и что случилось"></textarea>
+            <label class="bep-repair-attach">
+              <input type="file" name="files" multiple accept="image/*,.pdf,.doc,.docx,.heic,.heif">
+              <span>Прикрепить фото или файл</span>
+            </label>
+            <ul class="bep-repair-filelist"></ul>
+          </div>
+        </div>
+        <div class="bep-form-error"></div>
+        <button class="tj-primary-btn" type="submit">
+          <span class="btn-text"><span>Отправить</span></span>
+          <span class="btn-icon"><i class="tji-arrow-right-long"></i></span>
+        </button>
+        <div class="bep-form-ok">Спасибо! Заявка отправлена — свяжемся в рабочее время.</div>
+      </form>
+    </div>
+    <ol class="bep-repair-flow">
+      <li>
+        <span>01</span>
+        <h3>Дефектовка</h3>
+        <p>Сначала выполняем дефектовку редуктора.</p>
+      </li>
+      <li>
+        <span>02</span>
+        <h3>Оценка ремонта</h3>
+        <p>Оцениваем возможность и стоимость ремонта.</p>
+      </li>
+      <li>
+        <span>03</span>
+        <h3>Сборка</h3>
+        <p>Собираем редуктор после ремонта.</p>
+      </li>
+      <li>
+        <span>04</span>
+        <h3>Проверка качества</h3>
+        <p>Проверяем качество выполненного ремонта.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+{% endblock %}

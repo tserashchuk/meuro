@@ -20,7 +20,7 @@
       {% csrf_token %}
       <div class="bep-form-row">
         <input type="text" name="name" placeholder="Ваше имя" autocomplete="name">
-        <input type="tel" name="phone" placeholder="+375 (__) ___-__-__" autocomplete="tel" inputmode="tel">
+        <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel">
         <textarea name="comment" placeholder="Что нужно подобрать? Например: мотор-редуктор для конвейера, 1,5 кВт"></textarea>
       </div>
       <div class="bep-form-error"></div>
@@ -36,8 +36,8 @@
 <div class="bep-mobile-panel" id="bep-mobile">
   <div class="bep-mobile-head">
     <a class="bep-logo" href="{% url 'home' %}">
-      <img src="{% static 'assets/img/logo-mark-teal.png' %}" alt="{{ site_brand }}">
-      <span class="bep-logo-text">{{ site_brand }}</span>
+      <img src="{% static 'assets/img/logo-mark-teal.png' %}" alt="ЕвроМеханика">
+      <span class="bep-logo-text">ЕвроМеханика</span>
     </a>
     <button class="bep-mobile-close" aria-label="Закрыть"><i class="tji-plus" style="transform:rotate(45deg)"></i></button>
   </div>
@@ -56,7 +56,7 @@
         {% endfor %}
       </ul>
     </li>
-    <li><a href="{% url 'home' %}#industries">Отрасли</a>
+    <li><a href="{% url 'home' %}#industries">Где применяются</a>
       <ul class="bep-mobile-sub">
         {% for tag in producttags_base %}
         <li><a href="{% url 'producttag' tag.tag_slug %}">{{ tag.tag_name }} <span style="opacity:.5">· {{ tag.n }}</span></a></li>
@@ -64,12 +64,16 @@
       </ul>
     </li>
     <li><a href="{% url 'home' %}#process">Как мы работаем</a></li>
+    <li><a href="{% url 'repair' %}">Ремонт</a></li>
     <li><a href="{% url 'contact' %}">Контакты</a></li>
   </ul>
   <div class="bep-mobile-contacts">
     <a href="{{ site_phone_href }}"><i class="tji-phone"></i> {{ site_phone }}</a>
+    {% for phone in site_phone_alt %}
+    <a href="tel:{{ phone|cut:' '|cut:'('|cut:')'|cut:'-' }}"><i class="tji-phone"></i> {{ phone }}</a>
+    {% endfor %}
     <a href="mailto:{{ site_email }}"><i class="tji-envelop"></i> {{ site_email }}</a>
-    <span style="color:rgba(255,255,255,.55);font-size:13px">{{ site_address }}</span>
+    <span style="color:rgba(255,255,255,.55);font-size:13px">Работаем по России. {{ site_address }}.</span>
     <button class="tj-primary-btn" data-open-modal style="margin-top:8px">
       <span class="btn-text"><span>Заказать звонок</span></span>
       <span class="btn-icon"><i class="tji-arrow-right-long"></i></span>

@@ -2,8 +2,23 @@
 {% load static %}
 {% load bep_tags %}
 {% block title %}{{ producttags.tag_title|default:producttags.tag_name }} — {{ site_brand }}{% endblock %}
-{% block description %}{{ producttags.tag_metadesc|default:producttags.tag_short_desc|truncatechars:180 }}{% endblock %}
+{% block og_title %}{{ producttags.tag_title|default:producttags.tag_name }} — {{ site_brand }}{% endblock %}
+{% block description %}{% if producttags.tag_metadesc or producttags.tag_short_desc %}{{ producttags.tag_metadesc|default:producttags.tag_short_desc|plain }}{% else %}{{ producttags.tag_name }} — подборка приводной техники, {{ site_brand }}.{% endif %}{% endblock %}
+{% block og_description %}{% if producttags.tag_metadesc or producttags.tag_short_desc %}{{ producttags.tag_metadesc|default:producttags.tag_short_desc|plain }}{% else %}{{ producttags.tag_name }} — подборка приводной техники, {{ site_brand }}.{% endif %}{% endblock %}
 {% block body_class %}bep-catalog-page{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Главная", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}"},
+    {"@type": "ListItem", "position": 2, "name": "Каталог", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'categorys' %}"},
+    {"@type": "ListItem", "position": 3, "name": {{ producttags.tag_name|json_str }}}
+  ]
+}
+</script>
+{% endblock %}
 
 {% block content %}
 <section class="bep-pagehead">

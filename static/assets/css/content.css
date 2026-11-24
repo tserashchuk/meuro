@@ -1,4 +1,4 @@
-.bep-pagehead-lead { color: rgba(255,255,255,.78); max-width: 680px; margin: 0; font-size: 16px; line-height: 1.5; }
+.bep-pagehead-lead { color: rgba(255,255,255,.78); max-width: 680px; margin: 0 auto; font-size: 16px; line-height: 1.5; text-align: center; }
 .bep-tabpane p,
 .editorjs-content p { margin: 0 0 12px; line-height: 1.65; }
 .bep-prose h2,

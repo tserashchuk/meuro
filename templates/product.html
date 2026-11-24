@@ -3,12 +3,43 @@
 {% load editorjs %}
 {% load bep_tags %}
 {% block title %}{{ product.product_title|default:product.product_name }} — {{ site_brand }}{% endblock %}
-{% block description %}{{ product.product_metadesc|default:product.product_short_desc|truncatechars:180 }}{% endblock %}
+{% block og_title %}{{ product.product_title|default:product.product_name }} — {{ site_brand }}{% endblock %}
+{% block description %}{% if product.product_metadesc or product.product_short_desc %}{{ product.product_metadesc|default:product.product_short_desc|plain }}{% else %}{{ product.product_name }} — поставка и подбор по России, {{ site_brand }}.{% endif %}{% endblock %}
+{% block og_description %}{% if product.product_metadesc or product.product_short_desc %}{{ product.product_metadesc|default:product.product_short_desc|plain }}{% else %}{{ product.product_name }} — поставка и подбор по России, {{ site_brand }}.{% endif %}{% endblock %}
+{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{{ product.product_image.url }}{% endblock %}
 {% block body_class %}bep-catalog-page{% endblock %}
+{% block extra_head %}
+{% with maker=product.manufacturer.all.0 %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Product",
+      "name": {{ product.product_name|json_str }},
+      "description": {{ product.product_metadesc|default:product.product_short_desc|default:product.product_name|json_str }},
+      "image": "{{ request.scheme }}://{{ request.get_host }}{{ product.product_image.url }}",
+      "sku": {{ product.product_slug|json_str }},
+      "brand": {"@type": "Brand", "name": {{ maker.manufacturer_name|default:site_brand|json_str }}},
+      "category": {{ category.cat_name|default:"Каталог"|json_str }}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Главная", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}"},
+        {"@type": "ListItem", "position": 2, "name": "Каталог", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'categorys' %}"},
+        {% if category %}{"@type": "ListItem", "position": 3, "name": {{ category.cat_name|json_str }}, "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'products' category.cat_slug %}"},
+        {"@type": "ListItem", "position": 4, "name": {{ product.product_name|json_str }}}{% else %}{"@type": "ListItem", "position": 3, "name": {{ product.product_name|json_str }}}{% endif %}
+      ]
+    }
+  ]
+}
+</script>
+{% endwith %}
+{% endblock %}
 
 {% block content %}
 <section class="bep-pagehead bep-pagehead--slim">
-  <div class="bep-pagehead-bg" style="background-image:url('{% static 'assets/img/hero/slide-2.jpg' %}')"></div>
   <div class="container">
     <nav class="bep-crumbs" aria-label="Хлебные крошки">
       <a href="{% url 'home' %}">Главная</a><i class="tji-arrow-right-long"></i>
@@ -64,7 +95,7 @@
             {% if category %}
             <div><dt>Категория</dt><dd><a href="{% url 'products' category.cat_slug %}">{{ category.cat_name }}</a></dd></div>
             {% endif %}
-            <div><dt>Наличие</dt><dd>Склад в Минске / под заказ</dd></div>
+            <div><dt>Наличие</dt><dd>В наличии / под заказ, поставка по России</dd></div>
           </dl>
           {% if product.product_tag.all %}
           <div class="bep-product-tags">
@@ -100,7 +131,7 @@
     <div class="bep-related">
       <div class="bep-related-head">
         <h2 class="bep-related-title">Смотрите также</h2>
-        {% if category %}<a class="bep-inline-link" href="{% url 'products' category.cat_slug %}">Вся категория</a>{% endif %}
+        {% if related_category %}<a class="bep-inline-link" href="{% url 'products' related_category.cat_slug %}">Вся категория</a>{% endif %}
       </div>
       <div class="bep-related-grid">
         {% for item in related %}

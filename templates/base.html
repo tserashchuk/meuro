@@ -5,7 +5,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ site_brand }} — редукторы, мотор-редукторы и электродвигатели{% endblock %}</title>
-<meta name="description" content="{% block description %}Продажа и ремонт редукторов, мотор-редукторов, вариаторов и электродвигателей. Склад в Минске, офисы в Туле и Смоленске.{% endblock %}">
+<meta name="description" content="{% block description %}Продажа и ремонт редукторов, мотор-редукторов, вариаторов и электродвигателей. Поставка по России, офисы в Туле и Смоленске.{% endblock %}">
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="{{ site_brand }}">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:title" content="{% block og_title %}{{ site_brand }} — редукторы, мотор-редукторы и электродвигатели{% endblock %}">
+<meta property="og:description" content="{% block og_description %}Продажа и ремонт редукторов, мотор-редукторов, вариаторов и электродвигателей. Поставка по России, офисы в Туле и Смоленске.{% endblock %}">
+<meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'assets/img/hero/slide-1.jpg' %}{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{% static 'assets/img/logo-mark-blue.png' %}" type="image/png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "{{ site_brand }}",
+      "url": "{{ request.scheme }}://{{ request.get_host }}/",
+      "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'assets/img/logo-mark-blue.png' %}",
+      "email": "{{ site_email }}",
+      "telephone": "{{ site_phone }}",
+      "areaServed": "RU",
+      "address": [
+        {"@type": "PostalAddress", "addressLocality": "Тула", "addressCountry": "RU"},
+        {"@type": "PostalAddress", "streetAddress": "ул. 2-я Садовая 2, офис 2", "postalCode": "214036", "addressLocality": "Смоленск", "addressCountry": "RU"}
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "name": "{{ site_brand }}",
+      "url": "{{ request.scheme }}://{{ request.get_host }}/",
+      "inLanguage": "ru"
+    }
+  ]
+}
+</script>
+{% block extra_head %}{% endblock %}
 <link rel="preload" href="{% static 'assets/media/manrope/manrope-cyrillic.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'assets/css/00-swiper-bundle.css' %}">
 <link rel="stylesheet" href="{% static 'assets/css/01-fonts.css' %}">
@@ -13,11 +51,11 @@
 <link rel="stylesheet" href="{% static 'assets/css/03-fontawesome.css' %}">
 <link rel="stylesheet" href="{% static 'assets/css/05-swiper-icons.css' %}">
 <link rel="stylesheet" href="{% static 'assets/css/06-theme.css' %}">
-<link rel="stylesheet" href="{% static 'assets/css/bep.css' %}">
+<link rel="stylesheet" href="{% static 'assets/css/bep.css' %}?v=78">
 <link rel="stylesheet" href="{% static 'assets/css/cat-hero.css' %}">
-<link rel="stylesheet" href="{% static 'assets/css/header.css' %}">
-<link rel="stylesheet" href="{% static 'assets/css/mega.css' %}">
-<link rel="stylesheet" href="{% static 'assets/css/content.css' %}">
+<link rel="stylesheet" href="{% static 'assets/css/header.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'assets/css/mega.css' %}?v=9">
+<link rel="stylesheet" href="{% static 'assets/css/content.css' %}?v=2">
 {% block extra_css %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -32,7 +70,7 @@
   window.BEP_PRODUCTS = JSON.parse(document.getElementById('bep-search-data').textContent);
 </script>
 <script src="{% static 'assets/js/swiper-bundle.min.js' %}"></script>
-<script src="{% static 'assets/js/main.js' %}"></script>
+<script src="{% static 'assets/js/main.js' %}?v=13"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

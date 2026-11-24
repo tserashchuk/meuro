@@ -3,8 +3,23 @@
 {% load editorjs %}
 {% load bep_tags %}
 {% block title %}{{ category.cat_title|default:category.cat_name }} — {{ site_brand }}{% endblock %}
-{% block description %}{{ category.cat_metadesc|default:category.cat_short_desc|truncatechars:180 }}{% endblock %}
+{% block og_title %}{{ category.cat_title|default:category.cat_name }} — {{ site_brand }}{% endblock %}
+{% block description %}{% if category.cat_metadesc or category.cat_short_desc %}{{ category.cat_metadesc|default:category.cat_short_desc|plain }}{% else %}{{ category.cat_name }} — {{ products|length }} {{ products|length|ru_plural:"модель,модели,моделей" }}, поставка по России, {{ site_brand }}.{% endif %}{% endblock %}
+{% block og_description %}{% if category.cat_metadesc or category.cat_short_desc %}{{ category.cat_metadesc|default:category.cat_short_desc|plain }}{% else %}{{ category.cat_name }} — {{ products|length }} {{ products|length|ru_plural:"модель,модели,моделей" }}, поставка по России, {{ site_brand }}.{% endif %}{% endblock %}
 {% block body_class %}bep-catalog-page{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Главная", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}"},
+    {"@type": "ListItem", "position": 2, "name": "Каталог", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'categorys' %}"},
+    {"@type": "ListItem", "position": 3, "name": {{ category.cat_name|json_str }}}
+  ]
+}
+</script>
+{% endblock %}
 
 {% block content %}
 <section class="bep-ch">
@@ -17,7 +32,7 @@
           <span>{{ category.cat_name }}</span>
         </nav>
         <span class="bep-ch-kicker"><i class="tji-service-1"></i> {{ products|length }}&nbsp;{{ products|length|ru_plural:"модель,модели,моделей" }} · {{ makers|length }}&nbsp;{{ makers|length|ru_plural:"производитель,производителя,производителей" }}</span>
-        <h1 class="bep-ch-title">{{ category.cat_name }}</h1>
+        <h1 class="bep-ch-title">{{ category.cat_title|default:category.cat_name }}</h1>
         <div class="bep-ch-row">
           <a class="bep-ch-arrow" href="#bep-cat-products" aria-label="К товарам">
             <svg viewBox="0 0 78 78" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -135,7 +150,7 @@
     <div class="bep-relgrid">
       {% for item in other_categories %}
       <a class="bep-relcard" href="{% url 'products' item.cat_slug %}">
-        <span class="bep-relcard-img"><img src="{{ item.preview_image.url }}" alt="{{ item.cat_name }}" loading="lazy"></span>
+        <span class="bep-relcard-img">{% if item.hero_src %}<img src="{{ item.hero_src }}" alt="" loading="lazy">{% endif %}</span>
         <b>{{ item.cat_name }}</b>
         <span class="bep-relcard-n">{{ item.n }} {{ item.n|ru_plural:"модель,модели,моделей" }}</span>
       </a>

@@ -75,11 +75,24 @@ body { background: #fff; }
   font-weight: 600;
   letter-spacing: -.01em;
 }
-.site-header .mainmenu > ul > li:hover > a,
+.site-header .mainmenu > ul > li:hover > a { color: var(--bep-ink); }
+.site-header .mainmenu > ul > li > a:hover,
 .site-header .mainmenu > ul > li.is-active > a { color: var(--bep-accent); }
+.site-header .mainmenu > ul > li.has-dropdown > a {
+  position: relative;
+}
 .site-header .mainmenu > ul > li.has-dropdown > a:after {
   border-color: currentColor;
   opacity: .55;
+}
+/* узкий мостик только под самой кнопкой, чтобы курсор доехал до панели */
+.site-header .mainmenu > ul > li.has-dropdown > a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 46px;
 }
 .site-header .mainmenu > ul > li .sub-menu {
   border-radius: 14px;
@@ -87,22 +100,24 @@ body { background: #fff; }
   border: 1px solid var(--bep-line);
   overflow: visible;
   margin-top: 14px;
-  pointer-events: auto;
-  /* пауза перед закрытием: курсор успевает доехать до панели, в том числе по диагонали */
-  transition: opacity .16s ease .2s, transform .16s ease .2s, visibility 0s linear .36s;
+  pointer-events: none;
+  transition: opacity .14s ease, transform .14s ease, visibility 0s linear .14s;
 }
+/* li на всю высоту шапки и широкая панель не должны открывать шторку сами */
 .site-header .mainmenu > ul > li:hover > .sub-menu,
 .site-header .mainmenu > ul > li:focus-within > .sub-menu {
-  transition: opacity .16s ease, transform .16s ease, visibility 0s linear;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .14s ease, transform .14s ease, visibility 0s linear .14s;
 }
-/* невидимый мостик через margin-top, иначе hover обрывается в зазоре */
-.site-header .mainmenu > ul > li > .sub-menu::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -18px;
-  height: 18px;
+.site-header .mainmenu > ul > li > a:hover + .sub-menu,
+.site-header .mainmenu > ul > li > .sub-menu:hover,
+.site-header .mainmenu > ul > li > a:focus-visible + .sub-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .14s ease, transform .14s ease, visibility 0s linear;
 }
 .site-header .mainmenu > ul > li .sub-menu a { color: var(--bep-text); }
 .site-header .mainmenu > ul > li .sub-menu a:hover { color: var(--bep-accent-dark); }
@@ -118,12 +133,18 @@ body { background: #fff; }
 }
 .site-header .bep-icon-btn:hover { background: var(--bep-line); color: var(--bep-ink); }
 
+.site-header .bep-header-phones {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
 .site-header .bep-header-phone {
   color: var(--bep-ink);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
-  gap: 9px;
-  padding-bottom: 2px;
+  line-height: 1.15;
+  gap: 8px;
+  padding-bottom: 1px;
   border-bottom: 1px solid rgb(12 30 33 / .25);
 }
 .site-header .bep-header-phone i { color: var(--bep-ink); font-size: 16px; }
@@ -151,9 +172,9 @@ body { background: #fff; }
 }
 .site-header .header-btn.tj-primary-btn .btn-icon i { transform: rotate(-45deg); }
 
-/* бургер — как на референсе, виден всегда */
+/* бургер только на мобильной ширине, когда основное меню скрыто */
 .site-header .bep-burger {
-  display: inline-flex !important;
+  display: none !important;
   flex-direction: column;
   justify-content: center;
   gap: 5px;
@@ -207,13 +228,16 @@ main { padding-top: calc(var(--bep-hdr-h) + var(--bep-hdr-gap) * 2 + 6px); }
 }
 
 @media (max-width: 1279px) {
-  .site-header .bep-header-phone { display: none !important; }
+  .site-header .bep-header-phone,
+  .site-header .bep-header-phones { display: none !important; }
 }
 @media (max-width: 1199px) {
   :root { --bep-hdr-h: 80px; }
   .site-header .container { padding: 0 16px; }
   .site-header .bep-icon-btn { display: none; }
   .bep-logo-text { font-size: 20px; }
+  .site-header .mainmenu > ul { gap: 4px; }
+  .site-header .mainmenu > ul > li > a { font-size: 13px; }
 }
 
 @media (max-width: 991px) {
@@ -223,6 +247,7 @@ main { padding-top: calc(var(--bep-hdr-h) + var(--bep-hdr-gap) * 2 + 6px); }
   .site-header .header-right { grid-column: 2; }
   .site-header .bep-header-phone,
   .site-header .header-btn { display: none !important; }
+  .site-header .bep-burger { display: inline-flex !important; }
   .bep-logo img { width: 34px; }
   .bep-logo-text { font-size: 18px; }
   .bep-logo-text em { font-size: 8.5px; }

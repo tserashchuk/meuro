@@ -3,8 +3,8 @@
   <div class="container">
     <div class="header-wrapper">
       <a class="bep-logo" href="{% url 'home' %}">
-        <img src="{% static 'assets/img/logo-mark-teal.png' %}" alt="{{ site_brand }}">
-        <span class="bep-logo-text">{{ site_brand }}<em>машиностроительное оборудование</em></span>
+        <img src="{% static 'assets/img/logo-mark-teal.png' %}" alt="ЕвроМеханика">
+        <span class="bep-logo-text">ЕвроМеханика<em>машиностроительное оборудование</em></span>
       </a>
 
       <div class="menu-area d-none d-lg-inline-flex align-items-center">
@@ -14,12 +14,11 @@
               <a href="{% url 'categorys' %}">Каталог</a>
               <ul class="sub-menu bep-mega">
                 <li>
-                  <div class="bep-mega-panel">
-                    {% for column in menu_columns %}
-                    <div class="bep-mega-col">
-                      <h5>{{ column.title }}</h5>
+                  <div class="bep-mega-panel bep-mega-panel--catalog">
+                    <div class="bep-mega-col bep-mega-catalog">
+                      <h5>Редукторы и другое оборудование</h5>
                       <ul class="bep-mega-list">
-                        {% for category in column.items %}
+                        {% for category in menu_categories %}
                         <li>
                           <a href="{% url 'products' category.cat_slug %}">
                             <span class="bep-mega-name">{{ category.cat_name }}{% if category.is_hot %}<span class="bep-mega-badge">Хит</span>{% endif %}</span>
@@ -27,7 +26,8 @@
                           </a>
                         </li>
                         {% endfor %}
-                        {% if forloop.last %}
+                      </ul>
+                      <ul class="bep-mega-list bep-mega-catalog-foot">
                         <li class="bep-mega-sep">
                           <a href="{% url 'categorys' %}">
                             <span class="bep-mega-name">Все {{ catprocessor_base|length }} категорий</span>
@@ -40,14 +40,17 @@
                             <span class="bep-mega-count">{{ manufacturers_base|length }}</span>
                           </a>
                         </li>
-                        {% endif %}
                       </ul>
                     </div>
-                    {% endfor %}
                     <aside class="bep-mega-promo">
                       <h3>{{ product_total }}</h3>
                       <p>модели в каталоге · {{ catprocessor_base|length }} категорий</p>
-                      <a class="bep-mega-phone" href="{{ site_phone_href }}"><i class="tji-phone"></i>{{ site_phone }}</a>
+                      <div class="bep-mega-phones">
+                        <a class="bep-mega-phone" href="{{ site_phone_href }}"><i class="tji-phone"></i>{{ site_phone }}</a>
+                        {% for phone in site_phone_alt %}
+                        <a class="bep-mega-phone" href="tel:{{ phone|cut:' '|cut:'('|cut:')'|cut:'-' }}"><i class="tji-phone"></i>{{ phone }}</a>
+                        {% endfor %}
+                      </div>
                       <span class="bep-mega-promo-img"><img src="{% static 'assets/img/hero/slide-2.jpg' %}" alt=""></span>
                     </aside>
                   </div>
@@ -63,15 +66,14 @@
               </ul>
             </li>
             <li class="has-dropdown mega-parent">
-              <a href="{% url 'home' %}#industries">Отрасли</a>
+              <a href="{% url 'home' %}#industries">Где применяются</a>
               <ul class="sub-menu bep-mega bep-mega--tags">
                 <li>
                   <div class="bep-mega-panel bep-mega-panel--tags">
-                    {% for column in tag_columns %}
                     <div class="bep-mega-col">
-                      <h5>{{ column.title }}</h5>
+                      <h5>Где применяются</h5>
                       <ul class="bep-mega-list">
-                        {% for tag in column.items %}
+                        {% for tag in producttags_base %}
                         <li>
                           <a href="{% url 'producttag' tag.tag_slug %}" title="{{ tag.tag_name }}">
                             <span class="bep-mega-name">{{ tag.tag_name }}</span>
@@ -81,18 +83,12 @@
                         {% endfor %}
                       </ul>
                     </div>
-                    {% endfor %}
-                    <div class="bep-tags-mega-foot">
-                      <a class="bep-tags-mega-all" href="{% url 'categorys' %}">
-                        <span>Все {{ producttags_base|length }} тегов в каталоге</span>
-                        <i class="tji-arrow-right-long"></i>
-                      </a>
-                    </div>
                   </div>
                 </li>
               </ul>
             </li>
             <li><a href="{% url 'home' %}#process">Как мы работаем</a></li>
+            <li><a href="{% url 'repair' %}">Ремонт</a></li>
             <li><a href="{% url 'contact' %}">Контакты</a></li>
           </ul>
         </nav>
@@ -100,7 +96,12 @@
 
       <div class="header-right">
         <button class="bep-icon-btn" data-open-search aria-label="Поиск по каталогу"><i class="tji-search"></i></button>
-        <a class="bep-header-phone d-none d-xl-inline-flex" href="{{ site_phone_href }}"><i class="tji-phone"></i>{{ site_phone }}</a>
+        <div class="bep-header-phones d-none d-xl-inline-flex">
+          <a class="bep-header-phone" href="{{ site_phone_href }}"><i class="tji-phone"></i>{{ site_phone }}</a>
+          {% for phone in site_phone_alt %}
+          <a class="bep-header-phone" href="tel:{{ phone|cut:' '|cut:'('|cut:')'|cut:'-' }}"><i class="tji-phone"></i>{{ phone }}</a>
+          {% endfor %}
+        </div>
         <a class="tj-primary-btn header-btn d-none d-md-inline-flex" href="#" data-open-modal>
           <span class="btn-text"><span>Заказать звонок</span></span>
           <span class="btn-icon"><i class="tji-arrow-right-long"></i></span>

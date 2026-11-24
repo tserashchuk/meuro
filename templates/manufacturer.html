@@ -3,8 +3,23 @@
 {% load editorjs %}
 {% load bep_tags %}
 {% block title %}{{ manufacturer.manufacturer_title|default:manufacturer.manufacturer_name }} — {{ site_brand }}{% endblock %}
-{% block description %}{{ manufacturer.manufacturer_metadesc|truncatechars:180 }}{% endblock %}
+{% block og_title %}{{ manufacturer.manufacturer_title|default:manufacturer.manufacturer_name }} — {{ site_brand }}{% endblock %}
+{% block description %}{% if manufacturer.manufacturer_metadesc %}{{ manufacturer.manufacturer_metadesc|plain }}{% else %}{{ manufacturer.manufacturer_name }} — производитель в каталоге {{ site_brand }}.{% endif %}{% endblock %}
+{% block og_description %}{% if manufacturer.manufacturer_metadesc %}{{ manufacturer.manufacturer_metadesc|plain }}{% else %}{{ manufacturer.manufacturer_name }} — производитель в каталоге {{ site_brand }}.{% endif %}{% endblock %}
 {% block body_class %}bep-catalog-page{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Главная", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}"},
+    {"@type": "ListItem", "position": 2, "name": "Производители", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}#brands"},
+    {"@type": "ListItem", "position": 3, "name": {{ manufacturer.manufacturer_name|json_str }}}
+  ]
+}
+</script>
+{% endblock %}
 
 {% block content %}
 <section class="bep-pagehead">

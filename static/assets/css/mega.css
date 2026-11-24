@@ -1,14 +1,16 @@
 /* Мега-меню «Каталог» — три текстовые колонки + тёмная промо-карточка (референс заказчика) */
 
-.mainmenu > ul > li > .bep-mega,
-.mainmenu > ul > li:hover > .bep-mega,
-.mainmenu > ul > li:focus-within > .bep-mega {
+.site-header .mainmenu > ul > li > .bep-mega,
+.site-header .mainmenu > ul > li:hover > .bep-mega,
+.site-header .mainmenu > ul > li:focus-within > .bep-mega {
   padding: 0;
   background: transparent;
+  border: 0;
   box-shadow: none;
   border-radius: 0;
   width: auto;
   min-width: 0;
+  outline: none;
 }
 
 .bep-mega-panel {
@@ -55,8 +57,10 @@
   margin: 0;
 }
 .mainmenu > ul > li > .bep-mega .bep-mega-list a {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: inline-grid !important;
+  grid-template-columns: minmax(0, max-content) auto;
+  width: fit-content;
+  max-width: 100%;
   align-items: center;
   gap: 10px;
   padding: 10px 0;
@@ -76,6 +80,7 @@
   min-width: 0;
 }
 .mainmenu > ul > li > .bep-mega .bep-mega-list a:hover { color: var(--bep-accent); padding-left: 4px; }
+.mainmenu > ul > li > .bep-mega .bep-mega-list .bep-mega-count { margin-left: 0; }
 .bep-mega-count {
   margin-left: auto;
   font-size: 12px;
@@ -135,6 +140,13 @@
   line-height: 1.45;
   color: rgba(255, 255, 255, .66);
 }
+.bep-mega-phones {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
 .bep-mega-phone {
   position: relative;
   align-self: flex-start;
@@ -193,42 +205,41 @@
   .bep-mega-promo-img { width: 214px; height: 214px; right: -40px; bottom: -40px; }
 }
 
-/* ---------------------------------------------------------------------------
-   Панель «Отрасли»: все 20 тегов сайта (13 отраслей + 6 серий + тип продукции)
-   --------------------------------------------------------------------------- */
+.bep-mega-panel.bep-mega-panel--catalog {
+  grid-template-columns: minmax(0, 1fr) 332px;
+}
+.bep-mega-catalog .bep-mega-list {
+  column-count: 2;
+  column-gap: 48px;
+}
+.bep-mega-catalog .bep-mega-list li { break-inside: avoid; }
+.bep-mega-catalog .bep-mega-catalog-foot { column-count: 1; margin-top: 4px; }
+.mainmenu > ul > li > .bep-mega .bep-mega-catalog .bep-mega-list a {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+}
+.mainmenu > ul > li > .bep-mega .bep-mega-catalog .bep-mega-list .bep-mega-count {
+  justify-self: end;
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.mainmenu > ul > li > .bep-mega .bep-mega-catalog .bep-mega-list a:hover { padding-left: 0; }
+.mainmenu > ul > li > .bep-mega .bep-mega-catalog .bep-mega-list a:hover .bep-mega-name { transform: translateX(4px); }
 .bep-mega-panel--tags {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(1000px, calc(100vw - 40px));
-  padding: 26px 30px 24px;
+  display: block;
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  padding: 26px 30px 18px;
 }
-.bep-mega-panel--tags .bep-mega-col h5 { font-size: 16.5px; }
-.bep-mega-panel--tags .bep-mega-list a { font-size: 14px; padding: 8px 0; }
-
-.bep-tags-mega-foot {
-  grid-column: 1 / -1;
-  display: flex; align-items: center; justify-content: space-between; gap: 18px;
-  margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--bep-line);
+.bep-mega-panel--tags .bep-mega-col { padding: 0; border: 0; }
+.bep-mega-panel--tags .bep-mega-list { column-count: 1; }
+.mainmenu > ul > li > .bep-mega.bep-mega--tags .bep-mega-list a {
+  white-space: nowrap;
+  width: max-content;
 }
-.bep-tags-mega-type {
-  display: inline-flex; align-items: center; gap: 9px;
-  font-size: 13px; font-weight: 600; color: var(--tj-color-text-body); text-decoration: none;
-}
-.bep-tags-mega-type-n { font-size: 11.5px; color: var(--bep-muted); }
-.bep-tags-mega-type:hover { color: var(--bep-accent); }
-.bep-tags-mega-all {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: 12.5px; font-weight: 700; color: var(--bep-accent-dark); text-decoration: none;
-  transition: gap .2s ease;
-}
-.bep-tags-mega-all:hover { gap: 13px; color: var(--bep-ink); }
 
 @media (max-width: 1439px) {
-  .bep-mega-panel--tags { width: min(940px, calc(100vw - 36px)); padding: 22px 24px 20px; }
-  .bep-mega-panel--tags .bep-mega-list a { font-size: 13.5px; }
-}
-
-/* ширина самой выпадашки под панель «Отрасли» — панель встаёт ровно по центру */
-.mainmenu > ul > li > .bep-mega.bep-mega--tags { width: min(1000px, calc(100vw - 40px)); }
-@media (max-width: 1439px) {
-  .mainmenu > ul > li > .bep-mega.bep-mega--tags { width: min(940px, calc(100vw - 36px)); }
+  .bep-mega-panel--tags { padding: 22px 24px 16px; }
 }
