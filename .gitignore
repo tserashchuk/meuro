@@ -5,3 +5,9 @@
 .DS_Store
 .env
 .env.*
+
+# HTML-шаблоны и черновики, которые Django не отдаёт
+sandbox341/
+bep_new/
+temp/
+mockups/
