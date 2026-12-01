@@ -1,0 +1,121 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - id: meta
+        run: |
+          repo="$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          echo "image=ghcr.io/${repo}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "latest=ghcr.io/${repo}:latest" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}
+            ${{ steps.meta.outputs.latest }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restart the container
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          EMAIL_HOST_USER: ${{ secrets.EMAIL_HOST_USER }}
+          EMAIL_HOST_PASSWORD: ${{ secrets.EMAIL_HOST_PASSWORD }}
+          ALLOWED_HOSTS: ${{ vars.ALLOWED_HOSTS }}
+          CSRF_TRUSTED_ORIGINS: ${{ vars.CSRF_TRUSTED_ORIGINS }}
+          IMAGE: ${{ needs.build.outputs.image }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in SSH_HOST SSH_PORT SSH_USER SSH_KEY SECRET_KEY ALLOWED_HOSTS CSRF_TRUSTED_ORIGINS; do
+            if [ -z "${!name}" ]; then
+              echo "Не задано: $name"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          if ! printf '%s' "$SSH_PORT" | grep -Eq '^[0-9]+$'; then
+            echo "SSH_PORT должен быть числом"
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+          remote="${SSH_USER}@${SSH_HOST}"
+          ssh_opts=(-i "$HOME/.ssh/id_deploy" -o IdentitiesOnly=yes -p "$SSH_PORT")
+          scp_opts=(-i "$HOME/.ssh/id_deploy" -o IdentitiesOnly=yes -P "$SSH_PORT")
+          ssh "${ssh_opts[@]}" "$remote" "mkdir -p /srv/meuro/data /srv/meuro/media /srv/meuro/static"
+          scp "${scp_opts[@]}" compose.yaml "${remote}:/srv/meuro/compose.yaml"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          values = {
+              "DEBUG": "0",
+              "SECRET_KEY": os.environ["SECRET_KEY"],
+              "ALLOWED_HOSTS": os.environ["ALLOWED_HOSTS"],
+              "CSRF_TRUSTED_ORIGINS": os.environ["CSRF_TRUSTED_ORIGINS"],
+              "EMAIL_HOST": "smtp.gmail.com",
+              "EMAIL_PORT": "587",
+              "EMAIL_USE_TLS": "1",
+              "EMAIL_HOST_USER": os.environ.get("EMAIL_HOST_USER", ""),
+              "EMAIL_HOST_PASSWORD": os.environ.get("EMAIL_HOST_PASSWORD", ""),
+          }
+          def quote(value):
+              if "\n" in value or "\r" in value:
+                  raise SystemExit("значение содержит перевод строки")
+              escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+              return f'"{escaped}"'
+          lines = [f"{key}={quote(value)}" for key, value in values.items()]
+          path = Path("/tmp/meuro.env")
+          path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          os.chmod(path, 0o600)
+          PY
+          scp "${scp_opts[@]}" /tmp/meuro.env "${remote}:/srv/meuro/.env"
+          rm -f /tmp/meuro.env
+          ssh "${ssh_opts[@]}" "$remote" "chmod 600 /srv/meuro/.env"
+          printf '%s' "$GHCR_TOKEN" | ssh "${ssh_opts[@]}" "$remote" "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
+          ssh "${ssh_opts[@]}" "$remote" "cd /srv/meuro && IMAGE='${IMAGE}' docker compose pull && IMAGE='${IMAGE}' docker compose up -d --remove-orphans"

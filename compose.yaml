@@ -1,0 +1,25 @@
+name: meuro
+
+services:
+  web:
+    image: ${IMAGE:?set IMAGE to the ghcr tag}
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DEBUG: "0"
+      SQLITE_PATH: /data/db.sqlite3
+      MEDIA_ROOT: /media
+      STATIC_ROOT: /static
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /srv/meuro/data:/data
+      - /srv/meuro/media:/media
+      - /srv/meuro/static:/static
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

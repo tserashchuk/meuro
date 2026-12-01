@@ -5,6 +5,8 @@
 .DS_Store
 .env
 .env.*
+!.env.example
+staticfiles/
 
 # HTML-шаблоны и черновики, которые Django не отдаёт
 sandbox341/
